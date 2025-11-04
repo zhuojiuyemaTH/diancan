@@ -1,0 +1,161 @@
+{
+	"pages": [
+		{
+			"path": "pages/auth/login",
+			"style": {
+				"navigationBarTitleText": "登录",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/auth/register",
+			"style": {
+				"navigationBarTitleText": "注册",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "首页",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/index/meal-plan",
+			"style": {
+				"navigationBarTitleText": "用餐计划提交",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/index/meal-order",
+			"style": {
+				"navigationBarTitleText": "订单管理",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/welfare/index",
+			"style": {
+				"navigationBarTitleText": "我的福利",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/welfare/detail",
+			"style": {
+				"navigationBarTitleText": "商品详情",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/group/group-confirm",
+			"style": {
+				"navigationBarTitleText": "拼团确认",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/group/my-group",
+			"style": {
+				"navigationBarTitleText": "拼团状态",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/my/my",
+			"style": {
+				"navigationBarTitleText": "个人中心",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/my/messages",
+			"style": {
+				"navigationBarTitleText": "消息中心",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/my/statistics",
+			"style": {
+				"navigationBarTitleText": "数据统计",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/my/about",
+			"style": {
+				"navigationBarTitleText": "关于",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/auth/forgot-password",
+			"style": {
+				"navigationBarTitleText": "忘记密码",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/common/webview",
+			"style": {
+				"navigationBarTitleText": "",
+				"navigationBarBackgroundColor": "#2C5F8F",
+				"navigationBarTextStyle": "white"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "教育科技点餐系统",
+		"navigationBarBackgroundColor": "#2C5F8F",
+		"backgroundColor": "#F5F5F5"
+	},
+	"tabBar": {
+		"color": "#7A7E83",
+		"selectedColor": "#2C5F8F",
+		"borderStyle": "white",
+		"backgroundColor": "#FFFFFF",
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"text": "首页",
+				"iconPath": "static/tabbar/home.png",
+				"selectedIconPath": "static/tabbar/home-active.png"
+			},
+			{
+				"pagePath": "pages/welfare/index",
+				"text": "我的福利",
+				"iconPath": "static/tabbar/group.png",
+				"selectedIconPath": "static/tabbar/group-active.png"
+			},
+			{
+				"pagePath": "pages/index/meal-order",
+				"text": "订单",
+				"iconPath": "static/tabbar/cart.png",
+				"selectedIconPath": "static/tabbar/cart-active.png"
+			},
+			{
+				"pagePath": "pages/my/my",
+				"text": "我的",
+				"iconPath": "static/tabbar/my.png",
+				"selectedIconPath": "static/tabbar/my-active.png"
+			}
+		]
+	}
+}

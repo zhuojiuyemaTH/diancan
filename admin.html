@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教育科技点餐系统 - 管理后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f0f2f5;
+            color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 256px;
+            background: #001529;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            transition: all 0.2s;
+        }
+        
+        .sidebar-header {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            background: #002140;
+        }
+        
+        .sidebar-header h1 {
+            font-size: 16px;
+            color: white;
+            margin: 0;
+        }
+        
+        .sidebar-menu {
+            padding: 16px 0;
+        }
+        
+        .menu-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255, 255, 255, 0.65);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+        
+        .menu-item.active {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .menu-icon {
+            font-size: 16px;
+            width: 16px;
+            text-align: center;
+        }
+        
+        .main-layout {
+            margin-left: 256px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .top-header {
+            height: 64px;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .breadcrumb {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.45);
+        }
+        
+        .container {
+            flex: 1;
+            padding: 24px;
+            background: #f0f2f5;
+        }
+        
+        .page-header {
+            background: white;
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 2px;
+        }
+        
+        .page-header h1 {
+            font-size: 20px;
+            font-weight: 500;
+            margin: 0;
+            color: rgba(0, 0, 0, 0.85);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #1890ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .user-name {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.65);
+        }
+        
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #d9d9d9;
+            color: rgba(0, 0, 0, 0.65);
+            padding: 4px 15px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+        
+
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 2px;
+            padding: 24px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+        }
+        
+        .stat-card h3 {
+            color: rgba(0, 0, 0, 0.45);
+            font-size: 14px;
+            font-weight: 400;
+            margin-bottom: 16px;
+        }
+        
+        .stat-value {
+            font-size: 30px;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.85);
+            line-height: 38px;
+        }
+        
+        .stat-amount {
+            color: #f5222d;
+        }
+        
+        .stat-footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.45);
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, -20px); }
+        }
+        
+        .user-login-section {
+            background: white;
+            border-radius: 8px;
+            padding: 48px 40px;
+            width: 420px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .login-logo {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .login-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: rgba(0, 0, 0, 0.85);
+            margin: 0;
+        }
+        
+        .login-subtitle {
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.45);
+            margin-top: 8px;
+        }
+        
+        .user-login-section h2 {
+            text-align: center;
+            margin-bottom: 32px;
+            color: rgba(0, 0, 0, 0.85);
+            font-size: 20px;
+            font-weight: 500;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 32px;
+            border-bottom: 2px solid #f0f0f0;
+            gap: 24px;
+        }
+        
+        .tab {
+            padding: 12px 0;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            color: rgba(0, 0, 0, 0.45);
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            margin-bottom: -2px;
+        }
+        
+        .tab:hover {
+            color: #667eea;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: rgba(0, 0, 0, 0.85);
+            font-weight: 500;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(0, 0, 0, 0.25);
+            font-size: 16px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:hover {
+            border-color: #667eea;
+        }
+        
+        .form-group input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(0, 0, 0, 0.25);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: rgba(0, 0, 0, 0.65);
+            border: 1px solid #d9d9d9;
+        }
+        
+        .btn-secondary:hover {
+            color: #40a9ff;
+            border-color: #40a9ff;
+            background: white;
+        }
+        
+        .btn-approve {
+            background: #52c41a;
+            color: white;
+            border: none;
+            padding: 4px 15px;
+            border-radius: 2px;
+            cursor: pointer;
+            margin-right: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-approve:hover {
+            background: #73d13d;
+        }
+        
+        .btn-reject {
+            background: #ff4d4f;
+            color: white;
+            border: none;
+            padding: 4px 15px;
+            border-radius: 2px;
+            cursor: pointer;
+            margin-right: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-reject:hover {
+            background: #ff7875;
+        }
+        
+        .btn-delete {
+            background: #faad14;
+            color: white;
+            border: none;
+            padding: 4px 15px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-delete:hover {
+            background: #ffc53d;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .dashboard {
+            display: none;
+        }
+        
+        /* removed global .active to avoid cross-panel bleed */
+        
+        .section {
+            background: white;
+            border-radius: 2px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f0f0f0;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .section-header h2 {
+            color: rgba(0, 0, 0, 0.85);
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+        
+        th {
+            background-color: #fafafa;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.85);
+        }
+        
+        td {
+            color: rgba(0, 0, 0, 0.65);
+        }
+        
+        tr:hover {
+            background-color: #fafafa;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .status {
+            padding: 2px 8px;
+            border-radius: 2px;
+            font-size: 12px;
+            display: inline-block;
+        }
+        
+        .status.pending {
+            background-color: #fff7e6;
+            color: #fa8c16;
+            border: 1px solid #ffd591;
+        }
+        
+        .status.approved {
+            background-color: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+        
+        .status.rejected {
+            background-color: #fff1f0;
+            color: #ff4d4f;
+            border: 1px solid #ffa39e;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007AFF;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .message {
+            padding: 12px 16px;
+            margin: 16px 0;
+            border-radius: 2px;
+            font-size: 14px;
+        }
+        
+        .message.success {
+            background-color: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+        
+        .message.error {
+            background-color: #fff1f0;
+            color: #ff4d4f;
+            border: 1px solid #ffa39e;
+        }
+        
+        /* 通用类 */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* removed global .active !important to avoid cross-panel bleed */
+        
+        .dashboard {
+            display: none;
+        }
+        
+        .dashboard.active {
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 用户登录界面 -->
+    <div id="userLoginSection" class="login-container">
+        <div class="user-login-section">
+            <div class="login-header">
+                <div class="login-logo">🍽️</div>
+                <h1 class="login-title">教育科技点餐系统</h1>
+                <p class="login-subtitle">智能管理 · 高效便捷</p>
+            </div>
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('admin')">管理员登录</div>
+                <div class="tab" onclick="switchTab('user')">授权用户登录</div>
+            </div>
+            
+            <!-- 管理员登录表单 -->
+            <div id="adminLoginTab" class="tab-content active">
+                <div class="form-group">
+                    <label for="username">👤 用户名</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" placeholder="请输入用户名" value="admin">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">🔒 密码</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" placeholder="请输入密码" value="admin123">
+                    </div>
+                </div>
+                <button class="btn" onclick="login()">登录</button>
+                <div id="loginMessage" class="message"></div>
+            </div>
+            
+            <!-- 授权用户登录表单 -->
+            <div id="userLoginTab" class="tab-content">
+                <div class="form-group">
+                    <label for="userUsername">👤 用户名</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="userUsername" placeholder="请输入用户名" value="zeshi">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="userPassword">🔒 密码</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="userPassword" placeholder="请输入密码" value="123">
+                    </div>
+                </div>
+                <button class="btn" onclick="userLogin()">登录</button>
+                <div id="userLoginMessage" class="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <div id="sidebar" class="sidebar hidden">
+        <div class="sidebar-header">
+            <h1>🍽️ 点餐系统</h1>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" onclick="showSection('dashboard')" id="nav-dashboard">
+                <span class="menu-icon">📊</span>
+                <span>数据统计</span>
+            </div>
+            <div class="menu-item" onclick="showSection('mealPlans')" id="nav-mealPlans">
+                <span class="menu-icon">📋</span>
+                <span>用餐计划</span>
+            </div>
+            <div class="menu-item" onclick="showSection('welfares')" id="nav-welfares">
+                <span class="menu-icon">🎁</span>
+                <span>福利商品</span>
+            </div>
+            <div class="menu-item" onclick="showSection('users')" id="nav-users">
+                <span class="menu-icon">👥</span>
+                <span>用户管理</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主布局 -->
+    <div id="mainLayout" class="main-layout hidden">
+        <!-- 顶部导航 -->
+        <div class="top-header">
+            <div class="breadcrumb">教育科技点餐系统 / 管理后台</div>
+            <div class="user-info">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-name" id="userInfo">
+                    <div>管理员</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="container" id="contentArea">
+            <!-- 数据统计 -->
+            <div id="dashboardContent" class="dashboard active">
+                <div class="page-header">
+                    <h1>数据统计</h1>
+                </div>
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3>待审核计划</h3>
+                        <div class="stat-value" id="pendingPlans">0</div>
+                        <div class="stat-footer">周同比 12% ↑</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>用餐金额</h3>
+                        <div class="stat-value stat-amount" id="mealAmount">¥0.00</div>
+                        <div class="stat-footer">日同比 11% ↑</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>用户总数</h3>
+                        <div class="stat-value" id="userCount">0</div>
+                        <div class="stat-footer">转化率 60%</div>
+                    </div>
+                </div>
+                <div id="dashboardLoading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>加载中...</p>
+                </div>
+                <div id="dashboardMessage" class="message"></div>
+            </div>
+            <!-- 用餐计划 -->
+            <div id="mealPlansContent" class="dashboard hidden">
+                <div class="section">
+                    <div class="section-header">
+                        <h2>用餐计划管理</h2>
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <input type="text" id="mealPlanSearch" placeholder="搜索项目名称、申请人..." 
+                                   style="width: 300px; padding: 8px 11px; border: 1px solid #d9d9d9; border-radius: 2px; font-size: 14px;"
+                                   onkeyup="searchMealPlans()">
+                            <button class="btn" style="width: auto;" onclick="loadMealPlans()">刷新</button>
+                        </div>
+                    </div>
+                    <div id="mealPlansLoading" class="loading hidden">
+                        <div class="spinner"></div>
+                        <p>加载中...</p>
+                    </div>
+                    <div style="margin-bottom: 16px; color: rgba(0, 0, 0, 0.65); font-size: 14px;">
+                        共 <span id="mealPlansCount" style="color: #1890ff; font-weight: 500;">0</span> 条申请记录
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>申请人</th>
+                                <th>项目名称</th>
+                                <th>开始日期</th>
+                                <th>结束日期</th>
+                                <th>共计天数</th>
+                                <th>时间段</th>
+                                <th>人数</th>
+                                <th>用餐类型</th>
+                                <th>金適</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mealPlansTable">
+                            <!-- 动态加载数据 -->
+                        </tbody>
+                    </table>
+                    <div id="mealPlansMessage" class="message"></div>
+                </div>
+            </div>
+            <!-- 福利商品 -->
+            <div id="welfaresContent" class="dashboard hidden">
+                <!-- 福利商品表单 -->
+                <div id="welfareFormSection" class="hidden">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2 id="welfareFormTitle">添加福利商品</h2>
+                            <button class="btn" style="width: auto; padding: 4px 15px; background: #95a5a6;" onclick="hideWelfareForm()">取消</button>
+                        </div>
+                        <div style="max-width: 600px;">
+                            <div class="form-group">
+                                <label for="welfareName">商品名称</label>
+                                <input type="text" id="welfareName" placeholder="请输入商品名称">
+                            </div>
+                            <div class="form-group">
+                                <label for="welfarePrice">价格</label>
+                                <input type="number" id="welfarePrice" placeholder="请输入价格" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="welfareCount">数量</label>
+                                <input type="number" id="welfareCount" placeholder="请输入数量">
+                            </div>
+                            <div class="form-group">
+                                <label for="welfareCategory">分类</label>
+                                <input type="text" id="welfareCategory" placeholder="请输入分类">
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <button class="btn" style="width: auto;" onclick="saveWelfare()">保存</button>
+                                <button class="btn" style="width: auto; background: #95a5a6;" onclick="hideWelfareForm()">取消</button>
+                            </div>
+                            <div id="welfareFormMessage" class="message"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 福利商品列表 -->
+                <div id="welfareListSection">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>福利商品管理</h2>
+                            <button class="btn" style="width: auto;" onclick="showWelfareForm()">+ 添加商品</button>
+                        </div>
+                        <div id="welfaresLoading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <p>加载中...</p>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>商品名称</th>
+                                    <th>价格</th>
+                                    <th>数量</th>
+                                    <th>分类</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="welfaresTable">
+                                <!-- 动态加载数据 -->
+                            </tbody>
+                        </table>
+                        <div id="welfaresMessage" class="message"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- 用户管理 -->
+            <div id="usersContent" class="dashboard hidden">
+                <!-- 添加/编辑用户表单 -->
+                <div id="userFormSection" class="hidden">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2 id="userFormTitle">添加用户</h2>
+                            <button class="btn" style="width: auto; padding: 4px 15px; background: #95a5a6;" onclick="hideUserForm()">取消</button>
+                        </div>
+                        <form id="userForm" style="max-width: 600px;" onsubmit="event.preventDefault(); saveUser();">
+                            <div class="form-group">
+                                <label for="userUsername">用户名</label>
+                                <input type="text" id="userUsername" name="username" placeholder="请输入用户名" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userPassword">密码</label>
+                                <input type="password" id="userPassword" name="password" placeholder="编辑时不填则不修改">
+                            </div>
+                            <div class="form-group">
+                                <label for="userName">姓名</label>
+                                <input type="text" id="userName" name="name" placeholder="请输入姓名" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userPhone">手机号</label>
+                                <input type="tel" id="userPhone" name="phone" placeholder="请输入手机号" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userEmployeeId">工号</label>
+                                <input type="text" id="userEmployeeId" name="employee_id" placeholder="请输入工号" required>
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <button type="submit" class="btn" style="width: auto;">保存</button>
+                                <button type="button" class="btn" style="width: auto; background: #95a5a6;" onclick="hideUserForm()">取消</button>
+                            </div>
+                            <div id="userFormMessage" class="message"></div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 用户列表 -->
+                <div id="userListSection">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>用户管理</h2>
+                            <button class="btn" style="width: auto;" onclick="showUserForm()">+ 添加用户</button>
+                        </div>
+                        <div id="usersLoading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <p>加载中...</p>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>用户名</th>
+                                    <th>姓名</th>
+                                    <th>手机号</th>
+                                    <th>工号</th>
+                                    <th>福利编辑权限</th>
+                                    <th>预约点餐权限</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                                <!-- 动态加载数据 -->
+                            </tbody>
+                        </table>
+                        <div id="usersMessage" class="message"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API配置
+        const API_BASE_URL = 'http://localhost:3000';
+        
+        // 封装fetch请求
+        async function request(url, options = {}) {
+            const token = localStorage.getItem('adminToken') || localStorage.getItem('userToken');
+            
+            const config = {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token && { 'Authorization': token }),
+                    ...options.headers
+                }
+            };
+            
+            try {
+                console.log('发起请求:', API_BASE_URL + url, 'body:', options.body);
+                const response = await fetch(API_BASE_URL + url, config);
+                const result = await response.json();
+                console.log('响应结果:', result);
+                return result;
+            } catch (error) {
+                console.error('请求错误:', error);
+                throw error;
+            }
+        }
+        
+        // API函数
+        const adminApi = {
+            // 管理员登录
+            adminLogin: (username, password) => {
+                return request('/admin/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+            },
+            
+            // 用户登录
+            userLogin: (username, password) => {
+                return request('/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+            },
+            
+            // 获取数据统计
+            getStatistics: () => {
+                return request('/admin/statistics');
+            },
+            
+            // 获取用餐计划列表
+            getMealPlans: () => {
+                return request('/admin/meal-plans');
+            },
+            
+            // 审核用餐计划
+            approveMealPlan: (planId) => {
+                return request(`/admin/meal-plans/${planId}/approve`, {
+                    method: 'POST'
+                });
+            },
+            
+            // 拒绝用餐计划
+            rejectMealPlan: (planId) => {
+                return request(`/admin/meal-plans/${planId}/reject`, {
+                    method: 'POST'
+                });
+            },
+            
+            // 删除用餐计划
+            deleteMealPlan: (planId) => {
+                return request(`/admin/meal-plans/${planId}`, {
+                    method: 'DELETE'
+                });
+            },
+            
+            // 获取福利商品列表
+            getWelfares: () => {
+                return request('/admin/welfares');
+            },
+            
+            // 添加福利商品
+            addWelfare: (welfare) => {
+                return request('/admin/welfares', {
+                    method: 'POST',
+                    body: JSON.stringify(welfare)
+                });
+            },
+            
+            // 更新福利商品
+            updateWelfare: (welfareId, welfare) => {
+                return request(`/admin/welfares/${welfareId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(welfare)
+                });
+            },
+            
+            // 删除福利商品
+            deleteWelfare: (welfareId) => {
+                return request(`/admin/welfares/${welfareId}`, {
+                    method: 'DELETE'
+                });
+            },
+            
+            // 获取用户列表
+            getUsers: () => {
+                return request('/admin/users');
+            },
+            
+            // 更新用户权限
+            updateUserPermission: (userId, permissions) => {
+                return request('/admin/update-permission', {
+                    method: 'POST',
+                    body: JSON.stringify({ userId, permissions })
+                });
+            },
+            
+            // 手动添加用户
+            addUser: (userData) => {
+                return request('/admin/users', {
+                    method: 'POST',
+                    body: JSON.stringify(userData)
+                });
+            },
+            
+            // 删除用户
+            deleteUser: (userId) => {
+                return request(`/admin/users/${userId}`, {
+                    method: 'DELETE'
+                });
+            },
+            
+            // 更新用户信息
+            updateUser: (userId, userData) => {
+                return request(`/admin/users/${userId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(userData)
+                });
+            }
+        };
+        
+        // 全局变量
+        let currentUser = null;
+        let currentWelfareId = null;
+        let currentUserId = null; // 当前编辑的用户ID
+        let allMealPlans = []; // 存储所有用餐计划数据
+        
+        // 切换登录标签页
+        function switchTab(tab) {
+            // 更新标签页激活状态
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            if (tab === 'admin') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('adminLoginTab').classList.add('active');
+            } else {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('userLoginTab').classList.add('active');
+            }
+        }
+        
+        // 检查是否已登录
+        window.onload = function() {
+            const adminToken = localStorage.getItem('adminToken');
+            const userToken = localStorage.getItem('userToken');
+            
+            if (adminToken) {
+                currentUser = JSON.parse(localStorage.getItem('adminUser') || '{}');
+                updateUserInfo();
+                document.getElementById('userLoginSection').classList.add('hidden');
+                document.getElementById('sidebar').classList.remove('hidden');
+                document.getElementById('mainLayout').classList.remove('hidden');
+                loadDashboardData();
+                loadMealPlans();
+                // 显示所有功能
+                document.getElementById('nav-users').style.display = 'flex';
+            } else if (userToken) {
+                currentUser = JSON.parse(localStorage.getItem('userUser') || '{}');
+                updateUserInfo();
+                document.getElementById('userLoginSection').classList.add('hidden');
+                document.getElementById('sidebar').classList.remove('hidden');
+                document.getElementById('mainLayout').classList.remove('hidden');
+                loadDashboardData();
+                loadMealPlans();
+                // 根据权限隐藏不需要的功能
+                if (!currentUser.canEditWelfare) {
+                    document.getElementById('nav-welfares').style.display = 'none';
+                }
+                // 普通用户不能访问用户管理
+                document.getElementById('nav-users').style.display = 'none';
+            }
+        };
+        
+        // 更新用户信息显示
+        function updateUserInfo() {
+            if (currentUser && currentUser.name) {
+                document.getElementById('userInfo').innerHTML = `
+                    <div>${currentUser.name}</div>
+                `;
+                
+                // 设置头像首字母
+                const firstLetter = currentUser.name.charAt(0).toUpperCase();
+                document.getElementById('userAvatar').textContent = firstLetter;
+            }
+        }
+        
+        // 管理员登录功能
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showMessage('loginMessage', '请输入用户名和密码', 'error');
+                return;
+            }
+            
+            try {
+                const response = await adminApi.adminLogin(username, password);
+                console.log('登录响应:', response);
+                if (response.code === 200 || response.success) {
+                    // 保存登录状态
+                    localStorage.setItem('adminToken', response.data.token);
+                    localStorage.setItem('adminUser', JSON.stringify(response.data));
+                    currentUser = response.data;
+                    
+                    // 更新界面
+                    updateUserInfo();
+                    document.getElementById('userLoginSection').classList.add('hidden');
+                    document.getElementById('sidebar').classList.remove('hidden');
+                    document.getElementById('mainLayout').classList.remove('hidden');
+                    
+                    // 显示所有功能
+                    // 管理员显示用户管理入口
+                    document.getElementById('nav-users').style.display = 'flex';
+                    if (currentUser.canEditWelfare) {
+                        document.getElementById('nav-welfares').style.display = 'flex';
+                    }
+                    
+                    // 加载数据
+                    loadDashboardData();
+                    loadMealPlans();
+                    showMessage('loginMessage', '登录成功', 'success');
+                } else {
+                    showMessage('loginMessage', response.message || '登录失败', 'error');
+                }
+            } catch (error) {
+                console.error('登录错误:', error);
+                showMessage('loginMessage', '登录失败：' + (error.message || '未知错误'), 'error');
+            }
+        }
+        
+        // 授权用户登录功能
+        async function userLogin() {
+            const username = document.getElementById('userUsername').value;
+            const password = document.getElementById('userPassword').value;
+            
+            if (!username || !password) {
+                showMessage('userLoginMessage', '请输入用户名和密码', 'error');
+                return;
+            }
+            
+            try {
+                const response = await adminApi.userLogin(username, password);
+                console.log('用户登录响应:', response);
+                
+                if (response.success) {
+                    // 保存登录状态
+                    localStorage.setItem('userToken', response.data.token);
+                    localStorage.setItem('userUser', JSON.stringify(response.data));
+                    currentUser = response.data;
+                    
+                    console.log('当前用户信息:', currentUser);
+                    console.log('canEditWelfare:', currentUser.canEditWelfare);
+                    
+                    // 更新界面
+                    updateUserInfo();
+                    document.getElementById('userLoginSection').classList.add('hidden');
+                    document.getElementById('sidebar').classList.remove('hidden');
+                    document.getElementById('mainLayout').classList.remove('hidden');
+                    
+                    // 根据权限显示功能
+                    // 取消用户管理入口显示
+                    document.getElementById('nav-users').style.display = 'none';
+                    if (currentUser.canEditWelfare) {
+                        console.log('显示福利商品菜单');
+                        document.getElementById('nav-welfares').style.display = 'flex';
+                    } else {
+                        console.log('隐藏福利商品菜单');
+                        document.getElementById('nav-welfares').style.display = 'none';
+                    }
+                    
+                    // 加载数据
+                    loadDashboardData();
+                    loadMealPlans();
+                    showMessage('userLoginMessage', '登录成功', 'success');
+                } else {
+                    showMessage('userLoginMessage', response.message, 'error');
+                }
+            } catch (error) {
+                console.error('登录错误:', error);
+                showMessage('userLoginMessage', '登录失败：' + (error.message || '未知错误'), 'error');
+            }
+        }
+        
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminUser');
+            localStorage.removeItem('userToken');
+            localStorage.removeItem('userUser');
+            currentUser = null;
+            
+            document.getElementById('userLoginSection').classList.remove('hidden');
+            document.getElementById('sidebar').classList.add('hidden');
+            document.getElementById('mainLayout').classList.add('hidden');
+            document.getElementById('username').value = 'admin';
+            document.getElementById('password').value = 'admin123';
+            document.getElementById('userUsername').value = 'zeshi';
+            document.getElementById('userPassword').value = '123';
+            
+            // 重置标签页
+            switchTab('admin');
+        }
+        
+        // 显示消息
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = 'message ' + type;
+            
+            // 3秒后清除消息
+            setTimeout(() => {
+                element.textContent = '';
+                element.className = 'message';
+            }, 3000);
+        }
+        
+        // 显示加载动画
+        function showLoading(section) {
+            const loadingElement = document.getElementById(section + 'Loading');
+            if (loadingElement) {
+                loadingElement.classList.remove('hidden');
+            }
+        }
+        
+        // 隐藏加载动画
+        function hideLoading(section) {
+            const loadingElement = document.getElementById(section + 'Loading');
+            if (loadingElement) {
+                loadingElement.classList.add('hidden');
+            }
+        }
+        
+        // 显示指定区域
+        function showSection(sectionId) {
+            // 隐藏所有区域
+            document.querySelectorAll('.dashboard').forEach(section => {
+                section.classList.remove('active');
+                section.classList.add('hidden');
+            });
+            
+            // 显示指定区域
+            let elementId = sectionId + 'Content';
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.classList.remove('hidden');
+                element.classList.add('active');
+            }
+            
+            // 更新导航菜单激活状态
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const navItem = document.getElementById('nav-' + sectionId);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+            
+            // 根据当前区域加载数据
+            switch(sectionId) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'mealPlans':
+                    loadMealPlans();
+                    break;
+                case 'welfares':
+                    loadWelfares();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+            }
+        }
+        
+        // 加载数据统计
+        async function loadDashboardData() {
+            try {
+                showLoading('dashboard');
+                const response = await adminApi.getStatistics();
+                hideLoading('dashboard');
+                
+                if (response.code === 200) {
+                    document.getElementById('pendingPlans').textContent = response.data.pendingPlans;
+                    document.getElementById('mealAmount').textContent = '¥' + response.data.totalAmount;
+                    document.getElementById('userCount').textContent = response.data.userCount;
+                } else {
+                    showMessage('dashboardMessage', response.message || '加载数据失败', 'error');
+                }
+            } catch (error) {
+                hideLoading('dashboard');
+                showMessage('dashboardMessage', '加载数据失败：' + (error.message || '未知错误'), 'error');
+            }
+        }
+        
+        // 数据规范化辅助函数
+        function normalizePlan(plan) {
+            const statusStr = (plan.status === 1 || plan.status === '1') ? 'pending'
+                : (plan.status === 2 || plan.status === '2') ? 'approved'
+                : (plan.status === 3 || plan.status === '3') ? 'rejected'
+                : (['pending','approved','rejected'].includes(plan.status) ? plan.status : 'pending');
+            
+            // 计算天数
+            let dayCount = 1;
+            let startDateStr = plan.startDate || plan.start_date || plan.mealDate || plan.meal_date;
+            let endDateStr = plan.endDate || plan.end_date;
+            
+            if (startDateStr && endDateStr) {
+                // 提取日期部分（处理 ISO 日期格式）
+                const startDateOnly = typeof startDateStr === 'string' ? startDateStr.split('T')[0] : startDateStr;
+                const endDateOnly = typeof endDateStr === 'string' ? endDateStr.split('T')[0] : endDateStr;
+                
+                // 使用日期字符串直接计算，不依赖 new Date 的时区配合
+                const [startY, startM, startD] = startDateOnly.split('-').map(Number);
+                const [endY, endM, endD] = endDateOnly.split('-').map(Number);
+                
+                const startDate = new Date(startY, startM - 1, startD);
+                const endDate = new Date(endY, endM - 1, endD);
+                
+                const timeDiff = Math.abs(endDate.getTime() - startDate.getTime());
+                dayCount = Math.floor(timeDiff / (1000 * 3600 * 24)) + 1; // 含两个端点
+            }
+            
+            return {
+                ...plan,
+                userName: plan.userName || plan.username || '-',
+                projectName: plan.projectName || plan.project_name || '-',
+                startDate: (plan.startDate || plan.start_date || plan.mealDate || plan.meal_date || '').split('T')[0] || '-',
+                endDate: (plan.endDate || plan.end_date || '').split('T')[0] || '-',
+                dayCount: dayCount,
+                mealDate: (plan.mealDate || plan.meal_date || '').split('T')[0] || '-',
+                mealTime: plan.mealTime || plan.meal_time || '-',
+                mealPeople: plan.mealPeople || plan.meal_people || '-',
+                mealType: plan.mealType || plan.meal_type || '-',
+                dishContent: plan.dishContent || plan.dishes || '-',
+                amount: plan.amount || '0.00',
+                status: statusStr
+            };
+        }
+        
+        // 加载用餐计划
+        async function loadMealPlans() {
+            try {
+                showLoading('mealPlans');
+                const response = await adminApi.getMealPlans();
+                hideLoading('mealPlans');
+                
+                if (response.code === 200) {
+                    allMealPlans = (response.data.list || []).map(normalizePlan);
+                    displayMealPlans(allMealPlans);
+                    // 更新数量显示
+                    document.getElementById('mealPlansCount').textContent = allMealPlans.length;
+                } else {
+                    showMessage('mealPlansMessage', response.message || '加载用餐计划失败', 'error');
+                }
+            } catch (error) {
+                hideLoading('mealPlans');
+                showMessage('mealPlansMessage', '加载用餐计划失败：' + (error.message || '未知错误'), 'error');
+            }
+        }
+        
+        // 显示用餐计划
+        function displayMealPlans(plans) {
+            const tableBody = document.getElementById('mealPlansTable');
+            tableBody.innerHTML = '';
+            
+            if (plans.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 40px; color: rgba(0, 0, 0, 0.25);">暂无数据</td></tr>';
+                return;
+            }
+            
+            plans.forEach(plan => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${plan.userName || '-'}</td>
+                    <td>${plan.projectName || '-'}</td>
+                    <td>${plan.startDate || '-'}</td>
+                    <td>${plan.endDate || '-'}</td>
+                    <td><strong>${plan.dayCount}</strong> 天</td>
+                    <td>${plan.mealTime || '-'}</td>
+                    <td>${plan.mealPeople || '-'}</td>
+                    <td>${plan.mealType || '-'}</td>
+                    <td>¥${plan.amount || '0.00'}</td>
+                    <td>
+                        <span class="status ${plan.status}">${getStatusText(plan.status)}</span>
+                    </td>
+                    <td>
+                        ${plan.status === 'pending' ? `
+                            <button class="btn-approve" onclick="approveMealPlan(${plan.id})">通过</button>
+                            <button class="btn-reject" onclick="rejectMealPlan(${plan.id})">拒绝</button>
+                        ` : ''}
+                        <button class="btn-delete" onclick="deleteMealPlan(${plan.id})">删除</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // 搜索用餐计划
+        function searchMealPlans() {
+            const searchText = document.getElementById('mealPlanSearch').value.toLowerCase().trim();
+            
+            if (!searchText) {
+                displayMealPlans(allMealPlans);
+                document.getElementById('mealPlansCount').textContent = allMealPlans.length;
+                return;
+            }
+            
+            const filteredPlans = allMealPlans.filter(plan => {
+                return (plan.userName && plan.userName.toLowerCase().includes(searchText)) ||
+                       (plan.projectName && plan.projectName.toLowerCase().includes(searchText)) ||
+                       (plan.mealType && plan.mealType.toLowerCase().includes(searchText)) ||
+                       (plan.mealDate && plan.mealDate.includes(searchText));
+            });
+            
+            displayMealPlans(filteredPlans);
+            document.getElementById('mealPlansCount').textContent = filteredPlans.length;
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            if (status === 1 || status === '1') return '待审核';
+            if (status === 2 || status === '2') return '已通过';
+            if (status === 3 || status === '3') return '已拒绝';
+            switch (status) {
+                case 'pending': return '待审核';
+                case 'approved': return '已通过';
+                case 'rejected': return '已拒绝';
+                default: return status;
+            }
+        }
+        
+        // 审核用餐计划
+        async function approveMealPlan(planId) {
+            if (confirm('确定要通过此用餐计划吗？')) {
+                try {
+                    const response = await adminApi.approveMealPlan(planId);
+                    if (response.code === 200) {
+                        showMessage('mealPlansMessage', '审核通过', 'success');
+                        loadMealPlans();
+                        loadDashboardData(); // 更新统计数据
+                    } else {
+                        showMessage('mealPlansMessage', response.message || '审核失败', 'error');
+                    }
+                } catch (error) {
+                    showMessage('mealPlansMessage', '审核失败：' + (error.message || '未知错误'), 'error');
+                }
+            }
+        }
+        
+        // 拒绝用餐计划
+        async function rejectMealPlan(planId) {
+            if (confirm('确定要拒绝此用餐计划吗？')) {
+                try {
+                    const response = await adminApi.rejectMealPlan(planId);
+                    if (response.code === 200) {
+                        showMessage('mealPlansMessage', '已拒绝', 'success');
+                        loadMealPlans();
+                        loadDashboardData(); // 更新统计数据
+                    } else {
+                        showMessage('mealPlansMessage', response.message || '操作失败', 'error');
+                    }
+                } catch (error) {
+                    showMessage('mealPlansMessage', '操作失败：' + (error.message || '未知错误'), 'error');
+                }
+            }
+        }
+        
+        // 删除用餐计划
+        async function deleteMealPlan(planId) {
+            if (confirm('确定要删除此用餐计划吗？')) {
+                try {
+                    const response = await adminApi.deleteMealPlan(planId);
+                    if (response.code === 200) {
+                        showMessage('mealPlansMessage', '删除成功', 'success');
+                        loadMealPlans();
+                        loadDashboardData(); // 更新统计数据
+                    } else {
+                        showMessage('mealPlansMessage', response.message || '删除失败', 'error');
+                    }
+                } catch (error) {
+                    showMessage('mealPlansMessage', '删除失败：' + (error.message || '未知错误'), 'error');
+                }
+            }
+        }
+        
+        // 加载福利商品
+        async function loadWelfares() {
+            try {
+                showLoading('welfares');
+                const response = await adminApi.getWelfares();
+                hideLoading('welfares');
+                
+                if (response.code === 200) {
+                    const welfares = response.data.list || [];
+                    const tableBody = document.getElementById('welfaresTable');
+                    tableBody.innerHTML = '';
+                    
+                    welfares.forEach(welfare => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${welfare.name || '-'}</td>
+                            <td>¥${welfare.price || '0.00'}</td>
+                            <td>${welfare.peopleCount || '-'}</td>
+                            <td>${welfare.category || '-'}</td>
+                            <td>
+                                <button class="btn-approve" onclick="editWelfare(${welfare.id})">编辑</button>
+                                <button class="btn-delete" onclick="deleteWelfare(${welfare.id})">删除</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                } else {
+                    showMessage('welfaresMessage', response.message || '加载福利商品失败', 'error');
+                }
+            } catch (error) {
+                hideLoading('welfares');
+                showMessage('welfaresMessage', '加载福利商品失败：' + (error.message || '未知错误'), 'error');
+            }
+        }
+
+        // 显示福利商品表单
+        function showWelfareForm() {
+            currentWelfareId = null;
+            document.getElementById('welfareFormTitle').textContent = '添加福利商品';
+            document.getElementById('welfareName').value = '';
+            document.getElementById('welfarePrice').value = '';
+            document.getElementById('welfareCount').value = '';
+            // 设置分类为第一个有效选项（食品类）
+            document.getElementById('welfareCategory').value = '食品类';
+            // 清除任何错误消息
+            const messageEl = document.getElementById('welfareFormMessage');
+            if (messageEl) {
+                messageEl.textContent = '';
+                messageEl.className = 'message';
+            }
+            document.getElementById('welfareFormSection').classList.remove('hidden');
+            document.getElementById('welfareListSection').classList.add('hidden');
+        }
+        
+        // 隐藏福利商品表单
+        function hideWelfareForm() {
+            document.getElementById('welfareFormSection').classList.add('hidden');
+            document.getElementById('welfareListSection').classList.remove('hidden');
+        }
+        
+        // 编辑福利商品
+        function editWelfare(welfareId) {
+            // 在实际项目中，这里应该先获取商品详情
+            currentWelfareId = welfareId;
+            document.getElementById('welfareFormTitle').textContent = '编辑福利商品';
+            // 模拟填充数据（实际应该从API获取）
+            const tableRows = document.querySelectorAll('#welfaresTable tr');
+            tableRows.forEach(row => {
+                const editBtn = row.querySelector('.btn-approve');
+                if (editBtn && editBtn.getAttribute('onclick').includes(welfareId)) {
+                    const cells = row.querySelectorAll('td');
+                    document.getElementById('welfareName').value = cells[0].textContent;
+                    document.getElementById('welfarePrice').value = cells[1].textContent.replace('¥', '');
+                    document.getElementById('welfareCount').value = cells[2].textContent;
+                    document.getElementById('welfareCategory').value = cells[3].textContent;
+                }
+            });
+            document.getElementById('welfareFormSection').classList.remove('hidden');
+            document.getElementById('welfareListSection').classList.add('hidden');
+        }
+        
+        // 保存福利商品
+        async function saveWelfare() {
+            const name = document.getElementById('welfareName').value;
+            const price = document.getElementById('welfarePrice').value;
+            const count = document.getElementById('welfareCount').value;
+            const category = document.getElementById('welfareCategory').value;
+            
+            if (!name || !price || !count || !category) {
+                showMessage('welfareFormMessage', '请填写所有字段', 'error');
+                return;
+            }
+            
+            try {
+                let response;
+                const welfare = { 
+                    name, 
+                    price: parseFloat(price).toFixed(2), 
+                    peopleCount: parseInt(count), 
+                    category 
+                };
+                
+                if (currentWelfareId) {
+                    // 更新
+                    response = await adminApi.updateWelfare(currentWelfareId, welfare);
+                } else {
+                    // 添加
+                    response = await adminApi.addWelfare(welfare);
+                }
+                
+                if (response.code === 200) {
+                    showMessage('welfareFormMessage', currentWelfareId ? '更新成功' : '添加成功', 'success');
+                    hideWelfareForm();
+                    loadWelfares();
+                } else {
+                    showMessage('welfareFormMessage', response.message || (currentWelfareId ? '更新失败' : '添加失败'), 'error');
+                }
+            } catch (error) {
+                showMessage('welfareFormMessage', (currentWelfareId ? '更新失败' : '添加失败') + '：' + (error.message || '未知错误'), 'error');
+            }
+        }
+        
+        // 删除福利商品
+        async function deleteWelfare(welfareId) {
+            if (confirm('确定要删除此福利商品吗？')) {
+                try {
+                    const response = await adminApi.deleteWelfare(welfareId);
+                    if (response.code === 200) {
+                        showMessage('welfaresMessage', '删除成功', 'success');
+                        loadWelfares();
+                    } else {
+                        showMessage('welfaresMessage', response.message || '删除失败', 'error');
+                    }
+                } catch (error) {
+                    showMessage('welfaresMessage', '删除失败：' + (error.message || '未知错误'), 'error');
+                }
+            }
+        }
+
+        // 加载用户列表
+        async function loadUsers() {
+            try {
+                showLoading('users');
+                const response = await adminApi.getUsers();
+                hideLoading('users');
+                
+                if (response.code === 200) {
+                    const users = response.data.list || [];
+                    const tableBody = document.getElementById('usersTable');
+                    tableBody.innerHTML = '';
+                    
+                    users.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${user.username || '-'}</td>
+                            <td>${user.name || '-'}</td>
+                            <td>${user.phone || '-'}</td>
+                            <td>${user.employee_id || '-'}</td>
+                            <td>
+                                <input type="checkbox" ${user.canEditWelfare ? 'checked' : ''} 
+                                       onchange="updateUserPermission(${user.id}, 'canEditWelfare', this.checked)">
+                            </td>
+                            <td>
+                                <input type="checkbox" ${user.canOrderMeal ? 'checked' : ''} 
+                                       onchange="updateUserPermission(${user.id}, 'canOrderMeal', this.checked)">
+                            </td>
+                            <td>
+                                <button class="btn-approve" onclick="editUser(${user.id})">编辑</button>
+                                ${user.id !== 1 ? `<button class="btn-delete" onclick="deleteUser(${user.id})">删除</button>` : ''}
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                } else {
+                    showMessage('usersMessage', response.message || '加载用户列表失败', 'error');
+                }
+            } catch (error) {
+                hideLoading('users');
+                showMessage('usersMessage', '加载用户列表失败：' + (error.message || '未知错误'), 'error');
+            }
+        }
+        
+        // 更新用户权限
+        async function updateUserPermission(userId, permission, value) {
+            try {
+                const permissions = {};
+                permissions[permission] = value;
+                
+                const response = await adminApi.updateUserPermission(userId, permissions);
+                if (response.code === 200) {
+                    showMessage('usersMessage', '权限更新成功', 'success');
+                } else {
+                    showMessage('usersMessage', response.message || '权限更新失败', 'error');
+                }
+            } catch (error) {
+                showMessage('usersMessage', '权限更新失败：' + (error.message || '未知错误'), 'error');
+            }
+        }
+        
+        // 显示用户表单
+        function showUserForm() {
+            currentUserId = null;
+            document.getElementById('userFormTitle').textContent = '添加用户';
+            document.getElementById('userUsername').value = '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userName').value = '';
+            document.getElementById('userPhone').value = '';
+            document.getElementById('userEmployeeId').value = '';
+            document.getElementById('userPassword').placeholder = '请输入密码';
+            
+            // 清除错误消息
+            const messageEl = document.getElementById('userFormMessage');
+            if (messageEl) {
+                messageEl.textContent = '';
+                messageEl.className = 'message';
+            }
+            
+            document.getElementById('userFormSection').classList.remove('hidden');
+            document.getElementById('userListSection').classList.add('hidden');
+        }
+        
+        // 隐藏用户表单
+        function hideUserForm() {
+            document.getElementById('userFormSection').classList.add('hidden');
+            document.getElementById('userListSection').classList.remove('hidden');
+        }
+        
+        // 编辑用户
+        async function editUser(userId) {
+            try {
+                // 从列表中获取用户数据
+                const response = await adminApi.getUsers();
+                if (response.code === 200) {
+                    const user = response.data.list.find(u => u.id === userId);
+                    if (user) {
+                        currentUserId = userId;
+                        document.getElementById('userFormTitle').textContent = '编辑用户';
+                        document.getElementById('userUsername').value = user.username;
+                        document.getElementById('userPassword').value = '';
+                        document.getElementById('userName').value = user.name;
+                        document.getElementById('userPhone').value = user.phone;
+                        document.getElementById('userEmployeeId').value = user.employee_id || '';
+                        document.getElementById('userPassword').placeholder = '不填则不修改密码';
+                        document.getElementById('userFormSection').classList.remove('hidden');
+                        document.getElementById('userListSection').classList.add('hidden');
+                    }
+                }
+            } catch (error) {
+                showMessage('usersMessage', '获取用户信息失败', 'error');
+            }
+        }
+        
+        // 保存用户
+        async function saveUser() {
+            const form = document.getElementById('userForm');
+            const formData = new FormData(form);
+
+            const username = formData.get('username') ? formData.get('username').trim() : '';
+            const password = formData.get('password') ? formData.get('password').trim() : '';
+            const name = formData.get('name') ? formData.get('name').trim() : '';
+            const phone = formData.get('phone') ? formData.get('phone').trim() : '';
+            const employee_id = formData.get('employee_id') ? formData.get('employee_id').trim() : '';
+            
+            console.log('提交表单:', { username, password, name, phone, employee_id });
+            
+            // 验证必填字段
+            console.log('用户名值:', username);
+            console.log('用户名长度:', username ? username.length : 0);
+            if (!username) {
+                showMessage('userFormMessage', '请输入用户名', 'error');
+                return;
+            }
+            if (!name) {
+                showMessage('userFormMessage', '请输入姓名', 'error');
+                return;
+            }
+            if (!phone) {
+                showMessage('userFormMessage', '请输入手机号', 'error');
+                return;
+            }
+            if (!employee_id) {
+                showMessage('userFormMessage', '请输入工号', 'error');
+                return;
+            }
+            
+            // 如果是新增，密码必填
+            if (!currentUserId && !password) {
+                showMessage('userFormMessage', '请输入密码', 'error');
+                return;
+            }
+            
+            try {
+                let response;
+                const userData = { 
+                    username, 
+                    name, 
+                    phone, 
+                    employee_id 
+                };
+                
+                // 如果有密码，添加到数据中
+                if (password) {
+                    userData.password = password;
+                }
+                
+                console.log('发送数据:', userData);
+                
+                if (currentUserId) {
+                    // 更新
+                    response = await adminApi.updateUser(currentUserId, userData);
+                } else {
+                    // 添加
+                    response = await adminApi.addUser(userData);
+                }
+                
+                console.log('API响应:', response);
+                
+                if (response.code === 200) {
+                    showMessage('userFormMessage', currentUserId ? '更新成功' : '添加成功', 'success');
+                    console.log('开始刷新用户列表...');
+                    setTimeout(() => {
+                        hideUserForm();
+                        loadUsers();
+                    }, 1000);
+                } else {
+                    showMessage('userFormMessage', response.message || (currentUserId ? '更新失败' : '添加失败'), 'error');
+                }
+            } catch (error) {
+                console.error('保存用户错误:', error);
+                showMessage('userFormMessage', (currentUserId ? '更新失败' : '添加失败') + '：' + (error.message || '未知错误'), 'error');
+            }
+        }
+        
+        // 删除用户
+        async function deleteUser(userId) {
+            if (confirm('确定要删除此用户吗？')) {
+                try {
+                    const response = await adminApi.deleteUser(userId);
+                    if (response.code === 200) {
+                        showMessage('usersMessage', '用户删除成功', 'success');
+                        loadUsers();
+                    } else {
+                        showMessage('usersMessage', response.message || '删除用户失败', 'error');
+                    }
+                } catch (error) {
+                    showMessage('usersMessage', '删除用户失败：' + (error.message || '未知错误'), 'error');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

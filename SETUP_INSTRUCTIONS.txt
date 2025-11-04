@@ -1,0 +1,41 @@
+教育科技点餐系统 - 安装和运行说明
+
+1. 安装Node.js环境
+   - 访问 https://nodejs.org/
+   - 下载并安装 Node.js LTS 版本（推荐）
+   - 安装完成后重启电脑
+
+2. 验证安装
+   - 打开命令行工具（CMD或PowerShell）
+   - 执行命令：node --version
+   - 如果显示版本号，说明安装成功
+
+3. 安装项目依赖
+   - 打开命令行工具
+   - 执行以下命令：
+     cd "c:\Users\HP\Documents\HBuilderProjects\教育科技点餐\backend"
+     npm install
+
+4. 启动后端服务
+   - 确保已执行第3步
+   - 执行以下命令：
+     cd "c:\Users\HP\Documents\HBuilderProjects\教育科技点餐\backend"
+     node index.js
+
+5. 验证服务
+   - 后端服务启动后，应该可以在浏览器中访问以下地址：
+     http://localhost:3000/admin/meal-plans
+
+6. 解决管理员查看订单问题
+   - 当管理员申请订单后无法查看时，请检查：
+     a. 后端服务是否正常运行
+     b. 网络连接是否正常
+     c. 防火墙是否阻止了3000端口
+     d. 前端API地址配置是否正确（应为http://localhost:3000）
+
+7. 常见问题
+   - 如果出现"服务器连接失败"错误：
+     a. 确保后端服务已启动
+     b. 检查前端代码中API地址配置是否正确
+     c. 检查网络连接
+     d. 检查防火墙设置

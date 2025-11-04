@@ -1,0 +1,82 @@
+管理后台与后端服务连接问题解决方案
+
+问题现象：
+- 管理后台页面 (admin.html) 可以正常打开
+- 但网页端修改后没有反应
+- 后端服务无法启动，提示"node: 无法将'node'项识别为 cmdlet、函数、脚本文件或可运行程序的名称"
+
+问题原因：
+系统中未安装Node.js运行环境，导致后端服务无法启动，管理后台无法与后端进行数据交互。
+
+解决方案：
+
+1. 安装Node.js环境
+   步骤1：访问Node.js官网
+   - 打开浏览器，访问 https://nodejs.org/
+   - 推荐下载 LTS (长期支持) 版本，如 v18.x 或 v20.x
+   
+   步骤2：下载并安装
+   - 点击" LTS (推荐用于大多数用户) "下的下载按钮
+   - 下载完成后，双击安装包进行安装
+   - 安装过程中保持默认设置，一路点击"下一步"
+   
+   步骤3：验证安装
+   - 重启电脑（重要！）
+   - 打开命令提示符（按 Win+R，输入 cmd，按回车）
+   - 执行命令：node --version
+   - 如果显示版本号（如 v18.17.0），说明安装成功
+
+2. 启动后端服务
+   方法一：使用启动脚本（推荐）
+   - 双击运行 c:\Users\HP\Documents\HBuilderProjects\教育科技点餐\backend\start.bat
+   - 脚本会自动检查环境、安装依赖并启动服务
+   
+   方法二：手动启动
+   - 打开命令提示符
+   - 执行以下命令：
+     cd "c:\Users\HP\Documents\HBuilderProjects\教育科技点餐\backend"
+     npm install
+     node index.js
+   
+   服务启动成功后，会显示：
+   "服务器正在端口 3000 上运行"
+
+3. 验证连接
+   - 打开浏览器，访问 http://localhost:3000/admin/meal-plans
+   - 如果看到JSON格式的用餐计划数据，说明后端服务正常运行
+   - 打开管理后台页面 (admin.html)
+   - 使用管理员账号登录 (用户名: admin, 密码: admin123)
+   - 执行操作，验证数据能否实时更新
+
+4. 常见问题及解决方法
+   问题1：双击start.bat后闪退
+   解决方法：
+   - 右键点击start.bat，选择"以管理员身份运行"
+   - 或在命令提示符中手动执行脚本命令
+   
+   问题2：npm install执行失败
+   解决方法：
+   - 检查网络连接
+   - 如果是公司网络，可能需要配置代理
+   - 尝试使用国内镜像源：
+     npm config set registry https://registry.npmmirror.com
+   
+   问题3：端口被占用
+   解决方法：
+   - 修改backend/index.js中的端口配置
+   - 将 const PORT = process.env.PORT || 3000; 
+     改为 const PORT = process.env.PORT || 3001;
+   
+   问题4：防火墙阻止访问
+   解决方法：
+   - 在Windows防火墙中允许Node.js通过
+   - 临时关闭防火墙进行测试
+
+5. 技术说明
+   - 前端管理后台 (admin.html) 通过AJAX请求与后端API交互
+   - API基础URL配置为 http://localhost:3000
+   - 所有数据操作都通过真实的后端接口处理
+   - 后端使用Node.js + Express框架实现RESTful API
+   - 数据存储在内存中（实际项目中应使用数据库）
+
+完成以上步骤后，管理后台应该就能正常与后端服务连接，网页端的修改也会有实时反应了。

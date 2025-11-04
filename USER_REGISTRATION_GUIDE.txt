@@ -1,0 +1,164 @@
+# 用户注册和管理功能使用说明
+
+## 功能更新概述
+
+### 1. 工号字段
+- 用户注册和创建时需要填写**工号**（employee_id），取代原来的身份证信息
+- 所有用户信息中都包含工号字段
+- 用户管理界面显示工号列
+
+### 2. 用户注册申请流程
+- 用户在前端注册后，需要等待管理员审核
+- 注册信息提交到数据库的 `user_registrations` 表
+- 管理员可以在 admin.html 的"注册申请"菜单查看所有待审核的注册申请
+- 管理员审核通过后，自动创建正式用户账号
+
+### 3. 手动添加用户
+- 管理员可以在"用户管理"页面点击"手动添加用户"按钮
+- 需要填写：用户名、密码、姓名、手机号、工号
+- 添加的用户会立即生效，无需审核
+
+## 数据库更新
+
+### 执行以下SQL脚本更新数据库：
+
+```sql
+-- 1. 为用户表添加工号字段
+ALTER TABLE users ADD COLUMN employee_id VARCHAR(50) DEFAULT NULL COMMENT '工号';
+
+-- 2. 创建用户注册申请表
+CREATE TABLE IF NOT EXISTS user_registrations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL COMMENT '用户名',
+  password VARCHAR(255) NOT NULL COMMENT '密码',
+  name VARCHAR(50) NOT NULL COMMENT '姓名',
+  phone VARCHAR(20) NOT NULL COMMENT '手机号',
+  employee_id VARCHAR(50) NOT NULL COMMENT '工号',
+  status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending' COMMENT '状态',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户注册申请表';
+
+-- 3. 为现有用户添加工号（可选）
+UPDATE users SET employee_id = 'ADMIN001' WHERE username = 'admin';
+UPDATE users SET employee_id = 'EMP001' WHERE username = 'zeshi';
+```
+
+## API 接口说明
+
+### 1. 用户注册申请 (公开接口)
+```
+POST /register
+Body: {
+  "username": "用户名",
+  "password": "密码",
+  "name": "姓名",
+  "phone": "手机号",
+  "employee_id": "工号"
+}
+```
+
+### 2. 获取注册申请列表 (管理员)
+```
+GET /admin/registrations
+Headers: { "Authorization": "admin_token_xxx" }
+```
+
+### 3. 通过注册申请 (管理员)
+```
+POST /admin/registrations/:id/approve
+Headers: { "Authorization": "admin_token_xxx" }
+```
+
+### 4. 拒绝注册申请 (管理员)
+```
+POST /admin/registrations/:id/reject
+Headers: { "Authorization": "admin_token_xxx" }
+```
+
+### 5. 删除注册申请 (管理员)
+```
+DELETE /admin/registrations/:id
+Headers: { "Authorization": "admin_token_xxx" }
+```
+
+### 6. 手动添加用户 (管理员)
+```
+POST /admin/users
+Headers: { "Authorization": "admin_token_xxx" }
+Body: {
+  "username": "用户名",
+  "password": "密码",
+  "name": "姓名",
+  "phone": "手机号",
+  "employee_id": "工号"
+}
+```
+
+### 7. 删除用户 (管理员)
+```
+DELETE /admin/users/:id
+Headers: { "Authorization": "admin_token_xxx" }
+```
+
+## 使用步骤
+
+### 步骤1：执行数据库更新
+1. 打开 MySQL 客户端或 phpMyAdmin
+2. 选择 `yongcan` 数据库
+3. 执行 `database_update.sql` 中的 SQL 语句
+
+### 步骤2：启动后端服务
+```bash
+cd backend
+node index.js
+# 或者双击运行 start.bat
+```
+
+### 步骤3：访问管理后台
+1. 打开浏览器访问：`file:///C:/Users/HP/Documents/HBuilderProjects/教育科技点餐/admin.html`
+2. 使用管理员账号登录：
+   - 用户名：admin
+   - 密码：admin123
+
+### 步骤4：查看和管理注册申请
+1. 点击左侧菜单"注册申请"
+2. 查看所有待审核的注册申请
+3. 点击"通过"按钮批准申请，或"拒绝"按钮拒绝申请
+4. 批准后，用户账号会自动创建
+
+### 步骤5：手动添加用户
+1. 点击左侧菜单"用户管理"
+2. 点击"手动添加用户"按钮
+3. 填写用户信息（用户名、密码、姓名、手机号、工号）
+4. 点击"添加用户"按钮
+
+## 注意事项
+
+1. **工号唯一性**：虽然数据库没有强制唯一约束，但建议工号保持唯一
+2. **密码安全**：当前密码为明文存储，生产环境建议加密
+3. **管理员权限**：只有管理员（is_admin=1）才能访问用户管理和注册申请功能
+4. **数据备份**：在执行数据库更新前，建议先备份数据
+
+## 测试流程
+
+### 测试注册申请流程
+1. 前端发起注册请求（需要单独实现注册页面）
+2. 管理员在 admin.html 查看注册申请
+3. 管理员审核通过
+4. 在用户列表中确认新用户已创建
+
+### 测试手动添加用户
+1. 登录 admin.html
+2. 进入用户管理页面
+3. 点击"手动添加用户"
+4. 填写表单并提交
+5. 确认用户列表中显示新用户
+
+## 后续优化建议
+
+1. 前端添加用户注册页面
+2. 添加密码加密功能
+3. 添加工号唯一性验证
+4. 添加短信验证码验证
+5. 添加注册申请消息通知功能
